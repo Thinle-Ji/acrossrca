@@ -153,7 +153,7 @@ main>section{max-width:760px}main>section.wide{max-width:none}
 .next{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--ink);border-radius:8px;padding:16px 24px;margin:24px 0}
 .next .btn{margin:0;flex:none}
 .next-t{font-size:20px;font-weight:600;line-height:1.25;margin:4px 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .tile{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;align-items:flex-start}
 .tile:hover{border-color:var(--ink)}
 .tile.warn{border-left:3px solid var(--red)}
@@ -349,6 +349,38 @@ button.due-chip{border:0;text-align:left;font:inherit;font-size:12px;cursor:poin
 .row.tight{margin-top:8px;gap:8px}
 .pop .btn{min-height:40px;padding:0 14px;font-size:14px}
 .pop .kd{margin-top:2px}
+.progpick{display:grid;gap:16px}
+.school-h{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+.seg.wrap{gap:8px}.seg.wrap span{margin:0;border-radius:20px;min-height:40px}
+.stage-preview{margin-top:24px}
+.spv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+.spv li{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:14px}
+.spv .sw{width:100%;height:6px;border-radius:2px;outline:1px solid var(--rule)}
+.wsdot{align-self:flex-start;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surface);margin-top:4px}
+.stagepick span .sw{margin-right:8px;outline:1px solid var(--rule)}
+.stage-pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink)}.stage-pill .sw{width:10px;height:10px;outline:1px solid var(--rule)}
+.start{max-width:880px!important}
+.stagecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.stagecards legend{width:100%;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.fam-tag{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surface);color:var(--ink-2)}
+.stagecards .pick>span{min-height:120px;gap:6px}
+.sbarc{display:block;height:6px;border-radius:2px;outline:1px solid var(--rule)}
+.stagecards .wsdot{margin-top:auto}
+.pacepick+.legend{margin-bottom:8px}
+.duesel{font-size:20px;margin:0 0 16px}.duesel b{font-weight:600}
+.quick{display:flex;flex-wrap:wrap;margin-bottom:16px}.quick .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{max-width:400px;border:1px solid var(--rule);border-radius:8px;padding:8px 12px 12px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.cal-h b{font-size:16px}
+.cal-h .x:disabled{opacity:.3;cursor:default}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:12px;font-weight:600;color:var(--ink-2);padding:6px 0;text-align:center}
+.cal td{padding:2px;text-align:center}
+.cal td button{width:100%;aspect-ratio:1;max-height:44px;border:0;border-radius:8px;background:none;font:400 15px var(--font);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.cal td button:hover:not(:disabled){background:var(--surface)}
+.cal td button.we{color:var(--ink-2)}
+.cal td button.tod{box-shadow:inset 0 0 0 1px var(--ink-3)}
+.cal td button.sel{background:var(--ink);color:var(--bg);font-weight:600}
+.cal td button:disabled{color:var(--ink-3);opacity:.45;cursor:default}
 /* week grid */
 .week-grid{display:grid;grid-template-columns:48px minmax(0,1fr);margin-top:16px;overflow-x:auto}
 .hours{position:relative;margin-top:96px;font-size:11px;color:var(--ink-3)}
@@ -426,7 +458,33 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     balanced: { label: "Balanced", hint: "Even time for each stage.", w: [0.2, 0.25, 0.3, 0.25] },
     early: { label: "Make early", hint: "Get to the workshop in week one; learn by making.", w: [0.08, 0.3, 0.32, 0.3] }
   };
-  var PROGRAMMES = ["Architecture", "Contemporary Art Practice", "Design Products", "Intelligent Mobility", "Innovation Design Engineering", "Other"];
+  /* ---------- programmes and their own stages ---------- */
+  var FAMILIES = {
+    product: { label: "Product and engineering", early: "Make early", physical: true, makes: [0, 1, 1, 1], stages: [["Research", "What are you making, and how?"], ["Sketch model", "Is the form and scale right?"], ["Looks-like prototype", "Do the materials and finish read right?"], ["Final piece", "Is it ready for crit?"]] },
+    spatial: { label: "Spatial", early: "Model early", physical: true, makes: [0, 1, 1, 1], stages: [["Site and brief", "What do the site and brief ask for?"], ["Concept models", "Which idea is strongest?"], ["Design development", "Do the drawings and models resolve it?"], ["Final drawings and model", "Is the set ready for review?"]] },
+    fineart: { label: "Fine art", early: "Test early", physical: true, makes: [0, 1, 1, 1], stages: [["Research and references", "What is the work about?"], ["Studio tests", "Which tests are worth pushing?"], ["Developing the work", "Is the work holding together?"], ["Install and show", "Is it ready to show?"]] },
+    material: { label: "Material and craft", early: "Sample early", physical: true, makes: [0, 1, 1, 1], stages: [["Research and drawing", "What is the idea, and in what material?"], ["Material samples", "Do the samples behave as planned?"], ["Making", "Is the piece coming together?"], ["Finishing and photos", "Is it finished and documented?"]] },
+    comms: { label: "Communication", early: "Draft early", physical: true, makes: [0, 0, 1, 1], stages: [["Research and concept", "What is the idea, and who is it for?"], ["Sketches and storyboard", "Does the structure work?"], ["Draft or prototype", "Does the draft communicate?"], ["Final piece and presentation", "Is it ready to present?"]] },
+    service: { label: "Service and systems", early: "Prototype early", physical: false, makes: [0, 0, 1, 0], stages: [["Research", "Who is it for, and what do they need?"], ["Insights and concepts", "Which concept answers the need?"], ["Prototype and test", "What did testing show?"], ["Final proposal", "Is the proposal ready to present?"]] },
+    writing: { label: "Writing", early: "Draft early", physical: false, makes: [0, 0, 0, 0], stages: [["Research and reading", "What is your question?"], ["Outline or proposal", "Does the structure hold the argument?"], ["Full draft", "Is every section written?"], ["Edit and submit", "Is it proofread and formatted?"]] },
+    curating: { label: "Curating", early: "Start early", physical: false, makes: [0, 0, 1, 1], stages: [["Research", "What is the exhibition about?"], ["Proposal and artists", "Are the works and artists confirmed?"], ["Production", "Are loans, prints and builds on track?"], ["Install and open", "Is it installed and ready to open?"]] },
+    other: { label: "Other", early: "Start early", physical: true, makes: [0, 1, 1, 1], stages: [["Research", "What is the brief asking for?"], ["First tests", "Which direction works?"], ["Develop", "Is it coming together?"], ["Final", "Is it ready to hand in?"]] }
+  };
+  var SCHOOLS = [
+    ["Architecture", [["Architecture", "spatial"], ["City Design", "spatial"], ["Environmental Architecture", "spatial"], ["Interior Design", "spatial"]]],
+    ["Arts & Humanities", [["Ceramics & Glass", "material"], ["Contemporary Art Practice", "fineart"], ["Curating Contemporary Art", "curating"], ["History of Design", "writing"], ["Jewellery & Metal", "material"], ["Painting", "fineart"], ["Photography", "fineart"], ["Print", "fineart"], ["Sculpture", "fineart"], ["Writing", "writing"]]],
+    ["Communication", [["Animation", "comms"], ["Digital Direction", "comms"], ["Information Experience Design", "comms"], ["Visual Communication", "comms"]]],
+    ["Design", [["Design Products", "product"], ["Fashion", "material"], ["Global Innovation Design", "product"], ["Innovation Design Engineering", "product"], ["Service Design", "service"], ["Textiles", "material"]]],
+    ["Intelligent Mobility Design Centre", [["Intelligent Mobility Design", "product"]]]
+  ];
+  var PROGRAMMES = [];
+  var PROG_FAM = {};
+  SCHOOLS.forEach(function (s) { s[1].forEach(function (p) { PROGRAMMES.push(p[0]); PROG_FAM[p[0]] = p[1]; }); });
+  PROG_FAM["Intelligent Mobility"] = "product";
+  function famKey(programme) { if (!programme) return "product"; return PROG_FAM[programme] || "other"; }
+  function famOf(programme) { return FAMILIES[famKey(programme)]; }
+  function paceLabel(k, fam) { return k === "early" ? fam.early : PACES[k].label; }
+
 
   /* ---------- freshness ---------- */
   function ageDays(d) { return Math.round((fi(TODAY) - fi(String(d).slice(0, 10))) / 864e5); }
@@ -458,8 +516,10 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     if (!b.created) { b.created = TODAY; save("brief", b); }
     var created = b.created < TODAY ? b.created : TODAY;
     var pace = PACES[b.pace] || PACES.balanced;
-    Na.forEach(function (m, i) { m.weight = pace.w[i]; });
+    var fam = famOf(b.programme);
+    Na.forEach(function (m, i) { m.weight = pace.w[i]; m.makes = !!fam.makes[i]; });
     var ms = applyOverrides(C5(b.stage || 0, b, TODAY), b);
+    ms.forEach(function (m) { var k = Na.findIndex(function (x) { return x.id === m.id; }); if (k >= 0) { m.name = fam.stages[k][0]; m.question = fam.stages[k][1]; m.k = k; } });
     var plan = yf(b, ms, TODAY);
     var hard = yf(b, ms.map(function (m) { return Object.assign({}, m); }), TODAY, { hard: true });
     clampPrep(plan.todos, created); clampPrep(hard.todos, created);
@@ -468,10 +528,12 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var done = load("done", []);
     var verdict = UP(plan, hard, done, TODAY, route.blocked);
     var next = zP(plan.todos, done);
+    var cur = plan.milestones.filter(function (m) { return m.date >= TODAY; })[0] || plan.milestones[plan.milestones.length - 1];
+    if (!route.ids.length && !route.blocked.length) verdict = { level: "ok", daysLeft: verdict.daysLeft, lateBy: 0, headline: "Finish " + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + " by " + ue(cur.date), detail: "No workshop bookings needed for this plan. Keep to the stage dates." };
     var x5map = {};
     route.ids.forEach(function (id) { x5map[id] = x5(Te(id), b.campus, ji(b.deadline, jd), TODAY); });
     var traps = RP(route, x5map, {}, b.campus, TODAY);
-    return { plan: plan, route: route, verdict: verdict, next: next, traps: traps, done: done };
+    return { plan: plan, route: route, verdict: verdict, next: next, traps: traps, done: done, cur: cur, fam: fam };
   }
   function dueLabel(t, done) {
     if (done) return "Done";
@@ -542,7 +604,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     return m ? { view: m[1], id: m[2] } : { view: h, id: "" };
   }
   function setTitle(t) { document.title = t + " · AcrossRCA"; }
-  var EMPTY_DRAFT = { what: "", outcome: "", deadline: null, materials: [], size: null, pace: "balanced", stage: 0, campus: "", programme: "" };
+  var EMPTY_DRAFT = { what: "", outcome: "", deadline: null, materials: [], noMake: false, size: null, pace: "balanced", stage: 0, campus: "", programme: "" };
 
   function render() {
     var r = route();
@@ -893,62 +955,134 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     }).filter(Boolean);
   }
 
-  /* ---------- Start: describe it once, refine only if you want ---------- */
-  var STEPS = ["what", "outcome", "due", "made", "pace", "where"];
+  /* ---------- an English calendar, independent of the browser's language ---------- */
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var WDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  function dueText(d) {
+    if (!d) return '<span class="muted">No date chosen yet</span>';
+    var n = ageDays(d) * -1;
+    return "Due <b>" + esc(WDAYS[Ue(d)] + " " + fi(d).getUTCDate() + " " + MONTHS[fi(d).getUTCMonth()] + " " + fi(d).getUTCFullYear()) + "</b> <span class=\"muted\">" + (n === 0 ? "today" : "in " + n + " day" + (n === 1 ? "" : "s")) + "</span>";
+  }
+  function quickDates() {
+    var out = [], d = ye(TODAY, 1);
+    while (out.length < 4) { if (Ue(d) === 4) out.push([d, on(d) === on(TODAY) ? "Today" : "Fri " + on(d)]); d = ye(d, 1); }
+    return out;
+  }
+  function calHtml(ym, sel) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1;
+    var first = y + "-" + pad(m + 1) + "-01";
+    var start = ye(first, -Ue(first));
+    var prev = m === 0 ? (y - 1) + "-12" : y + "-" + pad(m), next = m === 11 ? (y + 1) + "-01" : y + "-" + pad(m + 2);
+    var canPrev = prev >= TODAY.slice(0, 7);
+    var cells = "";
+    for (var k = 0; k < 42; k++) {
+      var d = ye(start, k), inMonth = fi(d).getUTCMonth() === m;
+      if (k === 35 && !inMonth) break;
+      var past = d < TODAY;
+      cells += (k % 7 === 0 ? (k ? "</tr><tr>" : "<tr>") : "") + '<td>' + (inMonth ? '<button type="button" data-day="' + d + '" class="' + (d === sel ? "sel " : "") + (d === TODAY ? "tod " : "") + (Ue(d) > 4 ? "we" : "") + '"' + (past ? " disabled" : "") + ' aria-pressed="' + (d === sel) + '" aria-label="' + esc(WDAYS[Ue(d)] + " " + fi(d).getUTCDate() + " " + MONTHS[m]) + '" tabindex="' + (d === (sel || TODAY) ? "0" : "-1") + '">' + fi(d).getUTCDate() + "</button>" : "") + "</td>";
+    }
+    return '<div class="cal-h"><button type="button" class="x" data-cal="' + prev + '" aria-label="Previous month"' + (canPrev ? "" : " disabled") + '>‹</button><b>' + MONTHS[m] + " " + y + '</b><button type="button" class="x" data-cal="' + next + '" aria-label="Next month">›</button></div>' +
+      '<table role="grid" aria-label="' + MONTHS[m] + " " + y + '"><thead><tr>' + ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (w) { return '<th scope="col">' + w + "</th>"; }).join("") + "</tr></thead><tbody>" + cells + "</tr></tbody></table>";
+  }
+  function bindCal(form) {
+    var input = form.deadline, cal = document.getElementById("cal"), out = document.getElementById("duesel");
+    function pick(d, focus) {
+      input.value = d; out.innerHTML = dueText(d); document.getElementById("err").textContent = "";
+      cal.innerHTML = calHtml(d.slice(0, 7), d);
+      form.querySelectorAll(".quick [data-day]").forEach(function (q) { q.setAttribute("aria-pressed", q.dataset.day === d); });
+      if (focus) { var b = cal.querySelector('[data-day="' + d + '"]'); if (b) b.focus(); }
+    }
+    form.addEventListener("click", function (e) {
+      var t = e.target.closest("button"); if (!t || !form.contains(t)) return;
+      if (t.dataset.day) { e.preventDefault(); pick(t.dataset.day, !!t.closest(".cal")); }
+      else if (t.dataset.cal) { e.preventDefault(); cal.innerHTML = calHtml(t.dataset.cal, input.value); var f2 = cal.querySelector('[data-cal="' + t.dataset.cal + '"]'); (f2 || cal.querySelector("[data-cal]")).focus(); }
+    });
+    cal.addEventListener("keydown", function (e) {
+      var t = e.target; if (!t.dataset || !t.dataset.day) return;
+      var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      var d = ye(t.dataset.day, step); if (d < TODAY) return;
+      if (d.slice(0, 7) !== t.dataset.day.slice(0, 7)) cal.innerHTML = calHtml(d.slice(0, 7), input.value);
+      cal.querySelectorAll("[data-day]").forEach(function (b) { b.tabIndex = -1; });
+      var nb = cal.querySelector('[data-day="' + d + '"]'); if (nb) { nb.tabIndex = 0; nb.focus(); }
+    });
+  }
+
+  /* ---------- Start: describe it, pick your programme, refine only if you want ---------- */
+  var STEPS = ["what", "programme", "outcome", "due", "made", "pace", "where"];
   var MAT_ICON = { acrylic: "sheet", ply: "sheet", timber: "hand", metal: "sheet", card: "sheet", pla: "form", resin: "form", scan: "scan" };
-  function draft() { return load("draft", Object.assign({}, EMPTY_DRAFT)); }
+  function draft() { return load("draft", Object.assign({}, EMPTY_DRAFT, { programme: store.get("lastProgramme", "") })); }
   function heard(text, d) {
     var mats = GP(text), due = QP(text, TODAY), sz = JP(text);
     return { materials: mats.length ? mats : d.materials, deadline: due || d.deadline, size: sz || d.size };
   }
+  function planReady(d) { return !!d.deadline && (d.materials.length > 0 || !!d.noMake) && !!d.programme; }
   function chipsHtml(h) {
     var lab = function (id) { var m = Yn.filter(function (x) { return x.id === id; })[0]; return m ? m.label : id; };
     var c = h.materials.map(function (m) { return '<span class="hchip">' + ICON[MAT_ICON[m] || "sheet"] + esc(lab(m)) + "</span>"; });
     if (h.size) c.push('<span class="hchip">' + esc(h.size) + " mm</span>");
     if (h.deadline) c.push('<span class="hchip">Due ' + esc(ue(h.deadline)) + "</span>");
-    var missing = [];
-    if (!h.materials.length) missing.push("a material");
-    if (!h.deadline) missing.push("a date");
-    return (c.length ? '<span class="muted sm">We heard</span>' + c.join("") : "") + (missing.length ? '<span class="muted sm miss">Add ' + missing.join(" and ") + " to make a plan straight away</span>" : "");
+    return c.length ? '<span class="muted sm">We heard</span>' + c.join("") : '<span class="muted sm">Mention a date, and materials if you are making something.</span>';
   }
   function viewStart(stepId) {
     setTitle("Start a project");
     var d = draft();
+    var fam = famOf(d.programme);
     var i = Math.max(0, STEPS.indexOf(stepId));
     var step = STEPS[i];
-    var body = "", q = "", buttons;
+    var body = "", q = "", lede = "";
     var last = i === STEPS.length - 1;
-    buttons = (i ? '<a class="btn" href="#start-' + STEPS[i - 1] + '">Back</a>' : "") + '<button class="btn primary" type="submit" name="go" value="next">' + (last ? "Make my plan" : "Next") + "</button>";
+    var canPlan = step === "programme" ? !!d.deadline : (i >= 1 && !last && planReady(d));
     if (step === "what") {
       q = "What are you making?";
-      var h = heard(d.what, d), ready = h.materials.length && h.deadline;
-      body = '<label class="sr" for="f">Describe it</label><textarea id="f" name="what" rows="3" placeholder="An acrylic lamp shade on a timber base, 60 cm tall, due 11 Dec">' + esc(d.what) + '</textarea><p class="heard" id="heard" aria-live="polite">' + chipsHtml(h) + "</p>" +
+      body = '<label class="sr" for="f">Describe it</label><textarea id="f" name="what" rows="3" placeholder="A 3,000-word essay on repair culture, due 18 Dec. Or: an acrylic lamp shade, 600 mm tall, due 11 Dec">' + esc(d.what) + '</textarea><p class="heard" id="heard" aria-live="polite">' + chipsHtml(heard(d.what, d)) + "</p>" +
         (load("brief", null) ? "" : '<p><button type="button" class="btn link" data-example>Or try an example project</button></p>');
-      buttons = '<button class="btn primary" type="submit" name="go" value="plan" id="goplan"' + (ready ? "" : " hidden") + '>Make my plan</button><button class="btn" type="submit" name="go" value="next" id="gonext">' + (ready ? "Add details first" : "Next") + "</button>";
+    } else if (step === "programme") {
+      q = "Which programme are you on?";
+      lede = "Your stages and workshops follow how your programme works.";
+      body = '<fieldset class="progpick"><legend class="sr">Programme</legend>' + SCHOOLS.map(function (s) {
+        return '<div class="school"><p class="school-h">' + esc(s[0]) + '</p><div class="seg wrap">' + s[1].map(function (p) {
+          return '<label><input type="radio" name="programme" value="' + esc(p[0]) + '"' + (d.programme === p[0] ? " checked" : "") + "><span>" + esc(p[0]) + "</span></label>";
+        }).join("") + "</div></div>";
+      }).join("") + '<div class="school"><div class="seg wrap"><label><input type="radio" name="programme" value="Other"' + (d.programme === "Other" ? " checked" : "") + '><span>Not listed</span></label></div></div></fieldset>' +
+        '<div class="stage-preview" id="spv" aria-live="polite">' + stagePreview(d.programme) + "</div>";
     } else if (step === "outcome") {
       q = "What must it show at crit?";
-      body = '<label class="sr" for="f">Outcome</label><textarea id="f" name="outcome" rows="2" placeholder="A working lamp and a process board">' + esc(d.outcome) + '</textarea><p class="muted sm">Optional.</p>';
+      body = '<label class="sr" for="f">Outcome</label><textarea id="f" name="outcome" rows="2" placeholder="' + (fam.physical ? "A working prototype and a process board" : "A finished text, formatted for submission") + '">' + esc(d.outcome) + '</textarea><p class="muted sm">Optional.</p>';
     } else if (step === "due") {
       q = "When is it due?";
-      body = '<label class="sr" for="f">Due date</label><input id="f" type="date" name="deadline" min="' + TODAY + '" value="' + esc(d.deadline || "") + '">';
+      body = '<input type="hidden" id="f" name="deadline" value="' + esc(d.deadline || "") + '"><p class="duesel" id="duesel" aria-live="polite">' + dueText(d.deadline) + '</p>' +
+        '<div class="quick" role="group" aria-label="Quick picks">' + quickDates().map(function (q) { return '<button type="button" class="btn chip" data-day="' + q[0] + '">' + esc(q[1]) + "</button>"; }).join("") + "</div>" +
+        '<div class="cal" id="cal">' + calHtml((d.deadline || TODAY).slice(0, 7), d.deadline) + "</div>";
     } else if (step === "made") {
-      q = "What will it be made of?";
-      body = '<fieldset class="tilepick"><legend class="sr">Materials</legend>' + Yn.map(function (m) {
-        return '<label class="pick"><input type="checkbox" name="mat" value="' + m.id + '"' + (d.materials.indexOf(m.id) >= 0 ? " checked" : "") + "><span>" + ICON[MAT_ICON[m.id]] + esc(m.label) + "</span></label>";
-      }).join("") + '</fieldset><label for="sz" class="k sp">Longest side, mm</label><input id="sz" type="number" min="1" inputmode="numeric" name="size" value="' + esc(d.size || "") + '" placeholder="Optional">';
+      q = "Will you make anything physical?";
+      lede = fam.physical ? "Tick what it is made of, so we can plan the workshops." : "Most " + fam.label.toLowerCase() + " projects need no workshops. Tick a material only if this one does.";
+      var none = d.noMake || (!fam.physical && !d.materials.length);
+      body = '<fieldset class="tilepick"><legend class="sr">Materials</legend><label class="pick"><input type="checkbox" name="mat" value="none"' + (none ? " checked" : "") + '><span>' + ICON.unknown + "Nothing physical</span></label>" + Yn.map(function (m) {
+        return '<label class="pick"><input type="checkbox" name="mat" value="' + m.id + '"' + (!none && d.materials.indexOf(m.id) >= 0 ? " checked" : "") + "><span>" + ICON[MAT_ICON[m.id]] + esc(m.label) + "</span></label>";
+      }).join("") + '</fieldset><div id="szwrap"' + (none ? " hidden" : "") + '><label for="sz" class="k sp">Longest side, mm</label><input id="sz" type="number" min="1" inputmode="numeric" name="size" value="' + esc(d.size || "") + '" placeholder="Optional"></div>';
     } else if (step === "pace") {
       q = "How do you like to work?";
       body = '<fieldset class="pacepick"><legend class="sr">Working style</legend>' + Object.keys(PACES).map(function (k) {
-        return '<label class="pick wide"><input type="radio" name="pace" value="' + k + '"' + (d.pace === k ? " checked" : "") + "><span><b>" + esc(PACES[k].label) + "</b>" + stageBar(PACES[k].w) + "</span></label>";
-      }).join("") + '</fieldset><p class="legend sm" aria-hidden="true">' + Na.map(function (m, j) { return '<span><i class="sw st' + j + '"></i>' + esc(m.name) + "</span>"; }).join("") + "</p>" +
-        '<fieldset class="seg"><legend class="k sp">Stage you are at now</legend>' + Na.map(function (m, j) { return '<label><input type="radio" name="stage" value="' + j + '"' + (+d.stage === j ? " checked" : "") + "><span>" + esc(m.name) + "</span></label>"; }).join("") + "</fieldset>";
+        return '<label class="pick wide"><input type="radio" name="pace" value="' + k + '"' + (d.pace === k ? " checked" : "") + "><span><b>" + esc(paceLabel(k, fam)) + "</b>" + stageBar(PACES[k].w) + "</span></label>";
+      }).join("") + '</fieldset><p class="legend sm" aria-hidden="true">' + fam.stages.map(function (s, j) { return '<span><i class="sw st' + j + '"></i>' + esc(s[0]) + "</span>"; }).join("") + "</p>" +
+        '<fieldset class="stagecards"><legend class="k sp">Stage you are at now <em class="fam-tag">' + esc(fam.label) + "</em></legend>" + fam.stages.map(function (s, j) { return '<label class="pick"><input type="radio" name="stage" value="' + j + '"' + (+d.stage === j ? " checked" : "") + '><span><i class="sbarc st' + j + '" aria-hidden="true"></i><b>' + esc(s[0]) + '</b><span class="muted sm">' + esc(s[1]) + "</span>" + (fam.makes[j] ? '<span class="wsdot">Workshops</span>' : "") + "</span></label>"; }).join("") + '</fieldset><p class="muted sm">Earlier stages drop off your plan. <a href="#start-programme">Not your programme?</a></p>';
     } else {
       q = "Where do you work?";
-      body = '<fieldset class="seg"><legend class="k">Campus</legend>' + [""].concat(Ci).map(function (cp) { return '<label><input type="radio" name="campus" value="' + esc(cp) + '"' + (d.campus === cp ? " checked" : "") + "><span>" + esc(cp || "Any") + "</span></label>"; }).join("") + '</fieldset><label for="pg" class="k sp">Programme</label><select id="pg" name="programme"><option value="">Choose</option>' + PROGRAMMES.map(function (p) { return "<option" + (d.programme === p ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") + "</select>";
+      body = '<fieldset class="seg"><legend class="k">Campus</legend>' + [""].concat(Ci).map(function (cp) { return '<label><input type="radio" name="campus" value="' + esc(cp) + '"' + (d.campus === cp ? " checked" : "") + "><span>" + esc(cp || "Any") + "</span></label>"; }).join("") + "</fieldset>";
     }
-    var dots = i ? '<ol class="dots" aria-label="Details, step ' + i + " of " + (STEPS.length - 1) + '">' + STEPS.slice(1).map(function (s, j) { return '<li class="' + (j + 1 < i ? "done" : j + 1 === i ? "now" : "") + '"></li>'; }).join("") + "</ol>" : "";
-    return '<section class="start" aria-labelledby="h1">' + dots + '<h1 id="h1">' + esc(q) + '</h1><form id="step" data-step="' + step + '" data-i="' + i + '" novalidate>' + body +
-      '<p class="err" id="err" role="alert"></p><div class="row">' + buttons + (i && !last ? '<button class="btn link" type="submit" name="go" value="plan">Skip to my plan</button>' : "") + "</div></form></section>";
+    var dots = i ? '<ol class="dots" aria-label="Step ' + (i + 1) + " of " + STEPS.length + '">' + STEPS.map(function (s, j) { return '<li class="' + (j < i ? "done" : j === i ? "now" : "") + '"></li>'; }).join("") + "</ol>" : "";
+    var buttons = (i ? '<a class="btn" href="#start-' + STEPS[i - 1] + '">Back</a>' : "") +
+      (canPlan ? '<button class="btn primary" type="submit" name="go" value="plan">Make my plan</button><button class="btn" type="submit" name="go" value="next">Add details</button>'
+        : '<button class="btn primary" type="submit" name="go" value="next">' + (last ? "Make my plan" : "Next") + "</button>");
+    return '<section class="start" aria-labelledby="h1">' + dots + '<h1 id="h1">' + esc(q) + "</h1>" + (lede ? '<p class="lede">' + esc(lede) + "</p>" : "") + '<form id="step" data-step="' + step + '" data-i="' + i + '" novalidate>' + body +
+      '<p class="err" id="err" role="alert"></p><div class="row">' + buttons + "</div></form></section>";
+  }
+  function stagePreview(programme) {
+    if (!programme) return "";
+    var fam = famOf(programme);
+    return '<p class="muted sm">' + esc(fam.label) + " stages</p><ol class=\"spv\">" + fam.stages.map(function (s, j) { return '<li><i class="sw st' + j + '" aria-hidden="true"></i><b>' + esc(s[0]) + '</b><span class="muted sm">' + esc(s[1]) + "</span>" + (fam.makes[j] ? '<span class="wsdot" title="Can use workshops">Workshops</span>' : "") + "</li>"; }).join("") + "</ol>";
   }
   function readStep(form) {
     var d = draft();
@@ -959,24 +1093,36 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
       if (!t) err = "Describe what you are making.";
       var h = heard(t, d);
       d.what = t; d.materials = h.materials; d.deadline = h.deadline; d.size = h.size;
+      if (h.materials.length) d.noMake = false;
+    } else if (s === "programme") {
+      var p = form.querySelector("[name=programme]:checked");
+      if (!p) err = "Choose your programme, or Not listed.";
+      else {
+        if (p.value !== d.programme) d.stage = 0;
+        d.programme = p.value; store.set("lastProgramme", p.value);
+        if (!famOf(p.value).physical && !d.materials.length) d.noMake = true;
+      }
     } else if (s === "outcome") d.outcome = form.outcome.value.trim();
     else if (s === "due") { d.deadline = form.deadline.value || null; if (!d.deadline) err = "Choose a date."; else if (d.deadline < TODAY) err = "Choose a date from today onwards."; }
     else if (s === "made") {
-      d.materials = Array.prototype.map.call(form.querySelectorAll("[name=mat]:checked"), function (x) { return x.value; });
-      d.size = form.size.value ? Math.round(+form.size.value) : null;
-      if (!d.materials.length) err = "Tick at least one material.";
-    } else if (s === "pace") { var p = form.querySelector("[name=pace]:checked"); d.pace = p ? p.value : "balanced"; var st = form.querySelector("[name=stage]:checked"); d.stage = st ? +st.value : 0; }
-    else { var cp = form.querySelector("[name=campus]:checked"); d.campus = cp ? cp.value : ""; d.programme = form.programme.value; }
+      var vals = Array.prototype.map.call(form.querySelectorAll("[name=mat]:checked"), function (x) { return x.value; });
+      d.noMake = vals.indexOf("none") >= 0;
+      d.materials = d.noMake ? [] : vals;
+      d.size = !d.noMake && form.size.value ? Math.round(+form.size.value) : null;
+      if (!vals.length) err = "Tick a material, or Nothing physical.";
+    } else if (s === "pace") { var pc = form.querySelector("[name=pace]:checked"); d.pace = pc ? pc.value : "balanced"; var st = form.querySelector("[name=stage]:checked"); d.stage = st ? +st.value : 0; }
+    else { var cp = form.querySelector("[name=campus]:checked"); d.campus = cp ? cp.value : ""; }
     save("draft", d);
     return err;
   }
   function makePlan() {
     var d = draft();
-    if (!d.materials.length) { location.hash = "#start-made"; return; }
+    if (!d.programme) { location.hash = "#start-programme"; return; }
     if (!d.deadline) { location.hash = "#start-due"; return; }
+    if (!d.materials.length && !d.noMake) { location.hash = "#start-made"; return; }
     var prev = load("brief", null);
-    var same = prev && !prev.example && prev.what === d.what && prev.deadline === d.deadline;
-    save("brief", { what: Qs(d.what, d.materials), outcome: d.outcome, materials: d.materials, size: d.size, deadline: d.deadline, campus: d.campus, programme: d.programme, pace: d.pace, stage: d.stage, inducted: [], example: false, created: same && prev.created ? prev.created : TODAY, msOv: same ? prev.msOv : {} });
+    var same = prev && !prev.example && prev.what === d.what && prev.deadline === d.deadline && prev.programme === d.programme;
+    save("brief", { what: d.materials.length ? Qs(d.what, d.materials) : d.what, outcome: d.outcome, materials: d.materials, noMake: !!d.noMake, size: d.size, deadline: d.deadline, campus: d.campus, programme: d.programme, pace: d.pace, stage: d.stage, inducted: [], example: false, created: same && prev.created ? prev.created : TODAY, msOv: same ? prev.msOv : {} });
     if (!same) save("done", []);
     location.hash = "#today";
   }
@@ -992,7 +1138,8 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var firstRes = c.plan.resources.filter(function (x) { return x.id !== "bench"; })[0];
     if (firstRes) { var res = Te(firstRes.id); tiles.push('<a class="tile" href="#workshops-' + res.id + '"><span class="tk">' + ICON[groupOf(res.id)] + esc(res.name) + "</span>" + miniGrid(res, b.campus) + opBadge(res) + "</a>"); }
     if (c.traps.length) tiles.push('<a class="tile warn" href="#timeline"><span class="tk">Watch out</span><b>' + esc(c.traps[0].text) + "</b>" + (c.traps.length > 1 ? '<span class="muted sm">+' + (c.traps.length - 1) + " more</span>" : "") + "</a>");
-    var nextHtml = '<div class="next"><p class="next-t">Every step is done.</p></div>';
+    var cur = c.cur, ci = c.plan.milestones.indexOf(cur), lastStage = ci === c.plan.milestones.length - 1;
+    var nextHtml = '<div class="next"><div class="next-body"><p class="tk">Now <span class="pill stage-pill"><i class="sw st' + cur.k + '" aria-hidden="true"></i>' + esc(cur.name) + '</span></p><p class="next-t">' + esc(cur.question) + '</p><p class="muted sm">Finish by ' + esc(ue(cur.date)) + (lastStage ? " · your deadline" : " · then " + esc(c.plan.milestones[ci + 1].name)) + '</p></div><div class="next-act">' + (lastStage ? "" : '<button type="button" class="btn primary" data-stage-done="' + cur.k + '">Finished this stage</button>') + "</div></div>";
     if (nx) {
       var lab = dueLabel(nx, false);
       nextHtml = '<div class="next"><div class="next-body"><p class="tk">Do next' + (lab ? ' <span class="pill' + (lab === "Overdue" ? " late" : "") + '">' + lab + "</span>" : "") + '</p><p class="next-t">' + esc(nx.text) + '</p><p class="muted sm">' + (lab ? "" : "by " + esc(ue(nx.due)) + " · ") + esc(nx.source.split(";")[0]) + '</p></div><div class="next-act">' + actionHtml(nx, true) + '<button type="button" class="btn" data-done="' + esc(nx.id) + '" data-label="' + esc(nx.text) + '">Mark done</button></div></div>';
@@ -1011,7 +1158,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var nDone = c.plan.todos.filter(function (t) { return c.done.indexOf(t.id) >= 0; }).length, nAll = c.plan.todos.length;
     var blocked = c.route.blocked.filter(function (x) { return !x.split; });
     var head = '<div class="plan-head"><div><p class="eyebrow">' + (b.example ? PH : "Your project") + '</p><h1 id="h1">' + esc(b.what) + "</h1>" +
-      '<p class="meta">' + (b.outcome ? "<span>Crit: " + esc(b.outcome) + "</span>" : "") + "<span>Due " + esc(ue(b.deadline)) + "</span><span>" + esc((PACES[b.pace] || PACES.balanced).label) + '</span><a href="#start">Edit</a></p></div>' +
+      '<p class="meta">' + (b.outcome ? "<span>Crit: " + esc(b.outcome) + "</span>" : "") + "<span>Due " + esc(ue(b.deadline)) + "</span>" + (b.programme ? "<span>" + esc(b.programme === "Other" ? "Programme not listed" : b.programme) + "</span>" : "") + "<span>" + esc(paceLabel(b.pace || "balanced", famOf(b.programme))) + '</span><a href="#start">Edit</a></p></div>' +
       '<div class="ring" role="img" aria-label="' + nDone + " of " + nAll + ' steps done" style="--p:' + (nAll ? Math.round(nDone / nAll * 100) : 0) + '"><b>' + nDone + "/" + nAll + "</b><span>steps</span></div></div>";
     var zoomCtl = '<nav class="zoom" aria-label="Zoom"><a href="#timeline"' + (zoom !== "week" ? ' aria-current="page"' : "") + '>Project</a><a href="#timeline-week"' + (zoom === "week" ? ' aria-current="page"' : "") + ">Week</a></nav>";
     var body;
@@ -1025,7 +1172,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
           var dn = c.done.indexOf(t.id) >= 0, lab = dueLabel(t, dn);
           return '<li class="card' + (dn ? " is-done" : "") + '"><label><input type="checkbox" data-tick="' + esc(t.id) + '" data-label="' + esc(t.text) + '"' + (dn ? " checked" : "") + '><span class="tt">' + esc(_P[t.res] || "") + "<b>" + esc(act(t)) + "</b></span></label>" + mkBtn(t, dn, true) +
             '<span class="due' + (lab === "Overdue" ? " late" : lab ? " now" : "") + '">' + (lab && lab !== "Done" ? lab : esc(on(t.due))) + "</span></li>";
-        }).join("") + "</ul>" : '<p class="muted sm empty">No workshop steps</p>') + "</div>";
+        }).join("") + "</ul>" : '<p class="muted sm empty">' + esc(m.question) + "</p>") + "</div>";
       }).join("") + "</div>";
       var traps = c.traps.slice(0, 8).map(function (t) { return "<li>" + esc(t.text) + "</li>"; }).join("");
       body = '<p class="verdict-s lvl-' + c.verdict.level + '">' + esc(c.verdict.headline) + "</p>" +
@@ -1075,7 +1222,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     return gcalBar() +
       '<p class="legend" aria-hidden="true"><span><i class="sw ev-s"></i>Class</span><span><i class="sw opt-s"></i>Optional, fits your plan</span><span><b>◆</b>Plan step due</span>' + (calEv.length ? '<span><i class="sw cal-s"></i>Google Calendar</span>' : "") + (anyExample ? "<span>" + PH + " example classes</span>" : "") + "</p>" +
       '<div class="week-grid desk"><div class="hours" aria-hidden="true">' + hours + '</div><div class="wcols" role="list">' + cols + "</div></div>" + agenda +
-      '<details class="add"><summary class="btn">Add a class</summary><form id="addcls"><div class="addgrid"><label class="k" for="cd">Day<select id="cd" name="day">' + DAYS.map(function (d, i) { return '<option value="' + i + '">' + d + "</option>"; }).join("") + '</select></label><label class="k" for="ct">Time<input id="ct" name="time" type="time" required value="10:00"></label><label class="k" for="cn">Class<input id="cn" name="title" required placeholder="Studio tutorial"></label><label class="k" for="cr">Room<input id="cr" name="room" required placeholder="Battersea, Studio Building, 2nd floor"></label></div><label class="k" for="ch">Route (optional)</label><textarea id="ch" name="how" rows="2"></textarea><div class="row"><button class="btn primary" type="submit">Add</button></div></form></details>';
+      '<details class="add"><summary class="btn">Add a class</summary><form id="addcls"><div class="addgrid"><label class="k" for="cd">Day<select id="cd" name="day">' + DAYS.map(function (d, i) { return '<option value="' + i + '">' + d + "</option>"; }).join("") + '</select></label><label class="k" for="ct">Time<select id="ct" name="time">' + (function () { var o = ""; for (var m = 8 * 60; m <= 20 * 60; m += 15) { var v = pad(Math.floor(m / 60)) + ":" + pad(m % 60); o += '<option' + (v === "10:00" ? " selected" : "") + ">" + v + "</option>"; } return o; })() + '</select></label><label class="k" for="cn">Class<input id="cn" name="title" required placeholder="Studio tutorial"></label><label class="k" for="cr">Room<input id="cr" name="room" required placeholder="Battersea, Studio Building, 2nd floor"></label></div><label class="k" for="ch">Route (optional)</label><textarea id="ch" name="how" rows="2"></textarea><div class="row"><button class="btn primary" type="submit">Add</button></div></form></details>';
   }
 
   /* ---------- Ask: a dialog from anywhere ---------- */
@@ -1169,13 +1316,24 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var b = load("brief", null);
     var f = document.getElementById("step");
     if (f) {
-      var first = f.querySelector("textarea,input,select"); if (first) setTimeout(function () { first.focus(); }, 0);
+      var first = f.dataset.step === "due" ? f.querySelector(".cal [tabindex='0']") : f.querySelector("textarea,input:not([type=hidden]),select"); if (first) setTimeout(function () { first.focus(); }, 0);
+      if (f.dataset.step === "due") bindCal(f);
       if (f.dataset.step === "what") {
-        var ta = f.what, hd = document.getElementById("heard"), gp = document.getElementById("goplan"), gn = document.getElementById("gonext");
-        ta.addEventListener("input", function () {
-          var h = heard(ta.value, EMPTY_DRAFT), ready = h.materials.length && h.deadline;
-          hd.innerHTML = chipsHtml(h);
-          gp.hidden = !ready; gn.textContent = ready ? "Add details first" : "Next";
+        var ta = f.what, hd = document.getElementById("heard");
+        ta.addEventListener("input", function () { hd.innerHTML = chipsHtml(heard(ta.value, EMPTY_DRAFT)); });
+      }
+      if (f.dataset.step === "programme") {
+        var spv = document.getElementById("spv");
+        f.querySelectorAll("[name=programme]").forEach(function (rb) { rb.addEventListener("change", function () { spv.innerHTML = stagePreview(rb.value); }); });
+      }
+      if (f.dataset.step === "made") {
+        var boxes = f.querySelectorAll("[name=mat]"), szw = document.getElementById("szwrap");
+        boxes.forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            if (!cb.checked) return;
+            boxes.forEach(function (o) { if (o !== cb && (cb.value === "none" || o.value === "none")) o.checked = false; });
+            szw.hidden = cb.value === "none";
+          });
         });
       }
       f.addEventListener("submit", function (e) {
@@ -1188,6 +1346,12 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
         location.hash = "#start-" + STEPS[i + 1];
       });
     }
+    var sd = main.querySelector("[data-stage-done]");
+    if (sd) sd.addEventListener("click", function () {
+      var before = b.stage || 0, ov = b.msOv;
+      b.stage = +sd.dataset.stageDone + 1; b.msOv = {}; save("brief", b); render();
+      showToast("Moved to the next stage", function () { b.stage = before; b.msOv = ov; save("brief", b); render(); });
+    });
     var ex = main.querySelector("[data-example]");
     if (ex) ex.addEventListener("click", function () { var e2 = Object.assign({}, EXAMPLE, { created: TODAY, msOv: {} }); save("brief", e2); save("done", []); save("draft", Object.assign({}, e2)); location.hash = "#today"; });
     main.querySelectorAll("[data-done]").forEach(function (btn) {
