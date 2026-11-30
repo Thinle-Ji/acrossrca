@@ -381,6 +381,14 @@ button.due-chip{border:0;text-align:left;font:inherit;font-size:12px;cursor:poin
 .cal td button.tod{box-shadow:inset 0 0 0 1px var(--ink-3)}
 .cal td button.sel{background:var(--ink);color:var(--bg);font-weight:600}
 .cal td button:disabled{color:var(--ink-3);opacity:.45;cursor:default}
+.tl-key{gap:6px 16px;padding:8px 0}
+.tl-key .kh{width:100%;font-weight:600;color:var(--ink)}
+.tl-key .sep{width:1px;height:14px;background:var(--rule)}
+.tl-key .h{width:18px;height:12px}
+.tl-key b.kd{width:18px;height:18px;font-size:11px}
+@media (max-width:640px){.tl-key .h,.tl-key .kh,.tl-key .sep{display:none}}
+.opts{font-size:14px;margin-top:8px;color:var(--ink-2)}.opts b{color:var(--red)}
+.pop-ex{font-size:14px;margin:12px 0 0}
 /* week grid */
 .week-grid{display:grid;grid-template-columns:48px minmax(0,1fr);margin-top:16px;overflow-x:auto}
 .hours{position:relative;margin-top:96px;font-size:11px;color:var(--ink-3)}
@@ -529,6 +537,24 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var verdict = UP(plan, hard, done, TODAY, route.blocked);
     var next = zP(plan.todos, done);
     var cur = plan.milestones.filter(function (m) { return m.date >= TODAY; })[0] || plan.milestones[plan.milestones.length - 1];
+    plan.todos.forEach(function (t) {
+      var m = plan.milestones.filter(function (x) { return x.id === t.milestone; })[0];
+      if (!m) return;
+      if (t.kind === "handin") {
+        var r = Te(t.res), first = String(t.source).split(";")[0].trim();
+        t.text = "Hand in your file and material to " + r.name;
+        t.explain = "Technicians make it for you, so you wait for the parts. RCA says: " + first + ". Hand in by " + ue(t.due) + " to have them for " + m.name + " (" + ue(m.date) + ").";
+      } else if (t.kind === "use") {
+        t.explain = "Use " + Te(t.res).name + " by " + ue(t.due) + " to be ready for " + m.name + " (" + ue(m.date) + ").";
+      }
+      if ((t.kind === "handin" || t.kind === "use") && t.past) t.lateFor = m.name;
+    });
+    if (verdict.level === "behind") {
+      var fin = plan.milestones[plan.milestones.length - 1];
+      var finLate = hard.todos.some(function (t) { return done.indexOf(t.id) < 0 && t.milestone === fin.id && (t.kind === "use" || t.kind === "handin") && (_o(t.due, t.earliest) > 0 || t.due < TODAY); });
+      var lateT = plan.todos.filter(function (t) { return done.indexOf(t.id) < 0 && t.lateFor; })[0];
+      if (!finLate && lateT) verdict = { level: "late", daysLeft: verdict.daysLeft, lateBy: 0, headline: lateT.lateFor + " is behind, but " + ue(fin.date) + " is still possible", detail: "Hand in today, make " + lateT.lateFor + " another way, or move it later." };
+    }
     if (!route.ids.length && !route.blocked.length) verdict = { level: "ok", daysLeft: verdict.daysLeft, lateBy: 0, headline: "Finish " + cur.name.charAt(0).toLowerCase() + cur.name.slice(1) + " by " + ue(cur.date), detail: "No workshop bookings needed for this plan. Keep to the stage dates." };
     var x5map = {};
     route.ids.forEach(function (id) { x5map[id] = x5(Te(id), b.campus, ji(b.deadline, jd), TODAY); });
@@ -537,7 +563,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
   }
   function dueLabel(t, done) {
     if (done) return "Done";
-    if (t.past) return "Overdue";
+    if (t.past) return t.lateFor ? "Late for " + t.lateFor : "Overdue";
     if (t.urgent || t.due === TODAY) return "Do today";
     return "";
   }
@@ -660,8 +686,8 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var t = findStep(btn.dataset.step); if (!t) return;
     var done = load("done", []).indexOf(t.id) >= 0;
     var lab = dueLabel(t, done);
-    pop.innerHTML = '<div class="pop-h"><span class="kd' + (t.past && !done ? " late" : t.critical && !done ? " crit" : "") + '" aria-hidden="true">' + (MK[t.kind] || ["•"])[0] + '</span><div><p class="pop-t" id="popt">' + esc(t.text) + '</p><p class="muted sm">' + esc(ue(t.due)) + (lab ? ' · <b class="' + (lab === "Overdue" ? "late" : "") + '">' + lab + "</b>" : "") + (t.res ? " · " + esc(Te(t.res).name) : "") + '</p></div><button type="button" class="x" data-popx aria-label="Close">×</button></div>' +
-      '<p class="pop-why">' + esc(t.source) + "</p>" +
+    pop.innerHTML = '<div class="pop-h"><span class="kd' + (t.past && !done ? " late" : t.critical && !done ? " crit" : "") + '" aria-hidden="true">' + (MK[t.kind] || ["•"])[0] + '</span><div><p class="pop-t" id="popt">' + esc(t.text) + '</p><p class="muted sm">' + esc(ue(t.due)) + (lab ? ' · <b class="' + (/^(Overdue|Late)/.test(lab) ? "late" : "") + '">' + lab + "</b>" : "") + (t.res ? " · " + esc(Te(t.res).name) : "") + '</p></div><button type="button" class="x" data-popx aria-label="Close">×</button></div>' +
+      (t.explain ? '<p class="pop-ex">' + esc(t.explain) + "</p>" : "") + '<p class="pop-why">' + esc(t.source) + "</p>" +
       '<div class="row tight">' + actionHtml(t, !done) + '<button type="button" class="btn" data-pdone="' + esc(t.id) + '" data-on="' + (done ? "0" : "1") + '">' + (done ? "Mark not done" : "Mark done") + "</button></div>";
     pop.hidden = false;
     pop.setAttribute("aria-labelledby", "popt");
@@ -904,14 +930,14 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
         var here = row.todos.filter(function (t) { return t.due === d; });
         var inWin = d >= row.rr.from && d <= row.rr.to;
         var lab = ue(d) + ": morning " + x.am.label + ", afternoon " + x.pm.label;
-        return '<td class="' + (inWin ? "win " : "") + (d === TODAY ? "today " : "") + (d === b.deadline ? "dl " : "") + (Ue(d) === 0 ? "wk " : "") + (d < TODAY ? "past" : "") + '"><span class="sr">' + esc(lab) + '</span><i class="h c-' + x.am.cat + '" aria-hidden="true"></i><i class="h c-' + x.pm.cat + '" aria-hidden="true"></i>' +
+        return '<td title="' + esc(row.res.name + ", " + ue(d) + "\nMorning: " + x.am.label + "\nAfternoon: " + x.pm.label) + '" class="' + (inWin ? "win " : "") + (d === TODAY ? "today " : "") + (d === b.deadline ? "dl " : "") + (Ue(d) === 0 ? "wk " : "") + (d < TODAY ? "past" : "") + '"><span class="sr">' + esc(lab) + '</span><i class="h c-' + x.am.cat + '" aria-hidden="true"></i><i class="h c-' + x.pm.cat + '" aria-hidden="true"></i>' +
           here.map(function (t) { return mkBtn(t, done.indexOf(t.id) >= 0); }).join("") + "</td>";
       }).join("");
       return '<tr><th scope="row"><a href="#workshops-' + row.rr.id + '"><span class="gi">' + ICON[groupOf(row.rr.id)] + "</span>" + esc(_P[row.rr.id] || row.res.name) + "</a></th>" + cells + "</tr>";
     }).join("");
-    var legend = '<p class="legend" aria-hidden="true"><span><i class="h c-open"></i>Open</span><span><i class="h c-limited"></i>Limited</span><span><i class="h c-closed"></i>Closed</span><span><i class="h c-unpublished"></i>Not published</span><span><b>●</b>Induction</span><span><b>▲</b>Book</span><span><b>◆</b>Use or hand in</span><span><b>?</b>Ask</span><span class="lg-today">Today</span><span class="lg-dl">Deadline</span></p>';
+    var legend = '<div class="legend tl-key" aria-hidden="true"><span class="kh">Each day: morning on top, afternoon below</span><span><i class="h c-open"></i>Open: drop-in or booked</span><span><i class="h c-limited"></i>Restricted or drop-off only</span><span><i class="h c-closed"></i>Closed or maintenance</span><span><i class="h c-unpublished"></i>Hours not published by RCA</span><span class="sep"></span><span><b class="kd">●</b>Induction or first visit</span><span><b class="kd">▲</b>Book</span><span><b class="kd">◆</b>Use or hand in</span><span><b class="kd">?</b>Ask a technician</span><span><b class="kd crit"> </b>No spare days</span><span><b class="kd late"> </b>Overdue</span><span class="lg-today">Today</span><span class="lg-dl">Deadline</span></div>';
     var desk = '<div class="tl-wrap desk" tabindex="0" role="region" aria-label="Project timeline, one column per working day"><table class="tl" style="width:max(100%,' + (148 + days.length * 30) + 'px)"><caption class="sr">Stages, then each workshop. Each day shows morning over afternoon opening. Buttons open step details.</caption><thead><tr><th scope="col" class="corner"><span class="sr">Row</span></th>' + head + '</tr></thead><tbody><tr class="stages-row"><th scope="row">Stages' + (!opts.compact && b.msOv && Object.keys(b.msOv).length ? ' <button type="button" class="btn link sm" data-msreset>Reset</button>' : "") + "</th>" + stageCells + "</tr>" + rows + "</tbody></table></div>";
-    return desk + tlMobile(b, c, days, opts) + (opts.compact ? "" : legend + '<p class="muted sm fl">' + fresh(fh, "Opening hours from RCA timetables, checked") + "</p>");
+    return desk + tlMobile(b, c, days, opts) + (c.plan.resources.length ? legend : "") + (opts.compact ? "" : '<p class="muted sm fl">' + fresh(fh, "Opening hours from RCA timetables, checked") + "</p>");
   }
   /* phones: same data, read top to bottom, one row per day */
   function tlMobile(b, c, days, opts) {
@@ -1142,7 +1168,8 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var nextHtml = '<div class="next"><div class="next-body"><p class="tk">Now <span class="pill stage-pill"><i class="sw st' + cur.k + '" aria-hidden="true"></i>' + esc(cur.name) + '</span></p><p class="next-t">' + esc(cur.question) + '</p><p class="muted sm">Finish by ' + esc(ue(cur.date)) + (lastStage ? " · your deadline" : " · then " + esc(c.plan.milestones[ci + 1].name)) + '</p></div><div class="next-act">' + (lastStage ? "" : '<button type="button" class="btn primary" data-stage-done="' + cur.k + '">Finished this stage</button>') + "</div></div>";
     if (nx) {
       var lab = dueLabel(nx, false);
-      nextHtml = '<div class="next"><div class="next-body"><p class="tk">Do next' + (lab ? ' <span class="pill' + (lab === "Overdue" ? " late" : "") + '">' + lab + "</span>" : "") + '</p><p class="next-t">' + esc(nx.text) + '</p><p class="muted sm">' + (lab ? "" : "by " + esc(ue(nx.due)) + " · ") + esc(nx.source.split(";")[0]) + '</p></div><div class="next-act">' + actionHtml(nx, true) + '<button type="button" class="btn" data-done="' + esc(nx.id) + '" data-label="' + esc(nx.text) + '">Mark done</button></div></div>';
+      nextHtml = '<div class="next"><div class="next-body"><p class="tk">Do next' + (lab ? ' <span class="pill' + (/^(Overdue|Late)/.test(lab) ? " late" : "") + '">' + lab + "</span>" : "") + '</p><p class="next-t">' + esc(nx.text) + '</p><p class="muted sm">' + (lab ? "" : "by " + esc(ue(nx.due)) + " · ") + esc(nx.explain || nx.source.split(";")[0]) + "</p>" +
+        (nx.lateFor ? '<p class="opts"><b>Your options:</b> ' + (nx.kind === "handin" ? "hand it in today and hope for the faster end · " : "") + "make " + esc(nx.lateFor) + ' another way · <a href="#timeline">move ' + esc(nx.lateFor) + " later</a></p>" : "") + '</div><div class="next-act">' + actionHtml(nx, true) + '<button type="button" class="btn" data-done="' + esc(nx.id) + '" data-label="' + esc(nx.text) + '">Mark done</button></div></div>';
     }
     return '<section class="week wide" aria-labelledby="h1">' +
       '<div class="hero"><div class="count lvl-' + v.level + '"><b>' + v.daysLeft + '</b><span>working days to<br>' + esc(ue(b.deadline)) + '</span></div><div><p class="eyebrow">' + esc(b.what) + (b.example ? PH : "") + '</p><h1 id="h1" class="verdict lvl-' + v.level + '">' + esc(v.headline) + "</h1></div></div>" +
@@ -1171,7 +1198,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
         return '<div class="bcol"><h3 class="bh"><i class="sw st' + naIdx(m) + '"></i>' + esc(m.name) + '<span class="muted">' + esc(on(m.date)) + "</span></h3>" + (ts.length ? '<ul class="todos">' + ts.map(function (t) {
           var dn = c.done.indexOf(t.id) >= 0, lab = dueLabel(t, dn);
           return '<li class="card' + (dn ? " is-done" : "") + '"><label><input type="checkbox" data-tick="' + esc(t.id) + '" data-label="' + esc(t.text) + '"' + (dn ? " checked" : "") + '><span class="tt">' + esc(_P[t.res] || "") + "<b>" + esc(act(t)) + "</b></span></label>" + mkBtn(t, dn, true) +
-            '<span class="due' + (lab === "Overdue" ? " late" : lab ? " now" : "") + '">' + (lab && lab !== "Done" ? lab : esc(on(t.due))) + "</span></li>";
+            '<span class="due' + (/^(Overdue|Late)/.test(lab) ? " late" : lab ? " now" : "") + '">' + (lab && lab !== "Done" ? lab : esc(on(t.due))) + "</span></li>";
         }).join("") + "</ul>" : '<p class="muted sm empty">' + esc(m.question) + "</p>") + "</div>";
       }).join("") + "</div>";
       var traps = c.traps.slice(0, 8).map(function (t) { return "<li>" + esc(t.text) + "</li>"; }).join("");
