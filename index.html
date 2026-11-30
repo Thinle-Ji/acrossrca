@@ -389,6 +389,16 @@ button.due-chip{border:0;text-align:left;font:inherit;font-size:12px;cursor:poin
 @media (max-width:640px){.tl-key .h,.tl-key .kh,.tl-key .sep{display:none}}
 .opts{font-size:14px;margin-top:8px;color:var(--ink-2)}.opts b{color:var(--red)}
 .pop-ex{font-size:14px;margin:12px 0 0}
+.gbar.imp{flex-wrap:wrap}.gbar.imp.over{border-color:var(--accent);background:var(--surface)}
+.filebtn{position:relative;overflow:hidden;cursor:pointer;flex:none}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filebtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.howto{margin-top:6px}.howto ol{margin:8px 0 0;padding-left:20px;list-style:decimal}.howto li{padding:2px 0}
+.tl thead tr.mrow th.mo{text-align:left;font-size:12px;font-weight:600;color:var(--ink);padding:8px 6px 0;border-left:1px solid var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.tl thead tr.mrow th.mo:nth-child(2){border-left:0}
+.tl thead tr.mrow th.corner{border-right:1px solid var(--rule)}
+.tl thead th.d{padding-top:4px}
+.tl tbody th a{white-space:normal;line-height:1.2;overflow:visible;text-overflow:clip}
+.tl tbody td{height:36px}
 /* week grid */
 .week-grid{display:grid;grid-template-columns:48px minmax(0,1fr);margin-top:16px;overflow-x:auto}
 .hours{position:relative;margin-top:96px;font-size:11px;color:var(--ink-3)}
@@ -852,6 +862,119 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     return '<div class="gadd">' + (gAdd.msg ? '<span role="status">' + esc(gAdd.msg) + "</span>" : "") + (list.length ? '<button type="button" class="btn" data-gadd>Add ' + list.length + " step" + (list.length === 1 ? "" : "s") + " to Google Calendar</button>" : '<span class="muted sm">Every remaining step is already in your calendar.</span>') + "</div>";
   }
 
+  /* ---------- import a calendar file (.ics): Google -> AcrossRCA, no account needed ---------- */
+  function icsUnesc(v) { return String(v).replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim(); }
+  function icsDate(val, params) {
+    var m = String(val).match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+    if (!m) return null;
+    if (!m[4] || params.VALUE === "DATE") return { v: m[1] + "-" + m[2] + "-" + m[3], allDay: true };
+    if (m[7]) {
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+      return { v: d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()), allDay: false };
+    }
+    return { v: m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5], allDay: false };
+  }
+  function parseICS(text) {
+    text = String(text).replace(/\r?\n[ \t]/g, "");
+    var evs = [], ev = null;
+    text.split(/\r?\n/).forEach(function (l) {
+      if (l === "BEGIN:VEVENT") { ev = { ex: [] }; return; }
+      if (l === "END:VEVENT") { if (ev && ev.start) evs.push(ev); ev = null; return; }
+      if (!ev) return;
+      var i = l.indexOf(":"); if (i < 0) return;
+      var parts = l.slice(0, i).split(";"), name = parts[0].toUpperCase(), val = l.slice(i + 1), params = {};
+      parts.slice(1).forEach(function (p) { var k = p.split("="); params[k[0].toUpperCase()] = k[1]; });
+      var dt;
+      if (name === "DTSTART") { dt = icsDate(val, params); if (dt) { ev.start = dt.v; ev.allDay = dt.allDay; } }
+      else if (name === "DTEND") { dt = icsDate(val, params); if (dt) ev.end = dt.v; }
+      else if (name === "SUMMARY") ev.title = icsUnesc(val);
+      else if (name === "LOCATION") ev.room = icsUnesc(val);
+      else if (name === "RRULE") ev.rrule = val;
+      else if (name === "UID") ev.uid = val;
+      else if (name === "STATUS") ev.status = val.toUpperCase();
+      else if (name === "EXDATE") val.split(",").forEach(function (x) { var e = icsDate(x, params); if (e) ev.ex.push(e.v.slice(0, 10)); });
+      else if (name === "RECURRENCE-ID") { dt = icsDate(val, params); if (dt) ev.rid = dt.v.slice(0, 10); }
+    });
+    var masters = {};
+    evs.forEach(function (e) { if (e.rrule && e.uid) masters[e.uid] = e; });
+    evs.forEach(function (e) { if (e.rid && masters[e.uid]) masters[e.uid].ex.push(e.rid); });
+    var horizon = ye(TODAY, 400), from = ye(TODAY, -7);
+    return evs.filter(function (e) {
+      if (e.status === "CANCELLED") { if (e.rid && masters[e.uid]) return false; return false; }
+      if (e.rrule) { var u = rr(e.rrule).UNTIL; return !u || icsDate(u, {}).v.slice(0, 10) >= from; }
+      var d0 = e.start.slice(0, 10), d1 = (e.end || e.start).slice(0, 10);
+      return d1 >= from && d0 <= horizon;
+    }).map(function (e) { return { start: e.start, end: e.end || "", allDay: !!e.allDay, title: e.title || "(No title)", room: e.room || "", rrule: e.rrule || "", ex: e.ex }; });
+  }
+  function rr(s) { var o = {}; String(s).split(";").forEach(function (p) { var k = p.split("="); o[k[0].toUpperCase()] = k[1]; }); return o; }
+  var BYD = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
+  function occursOn(e, date) {
+    var base = e.start.slice(0, 10);
+    if (date < base) return false;
+    if (!e.rrule) {
+      if (e.allDay && e.end) return date < e.end.slice(0, 10);
+      return date === base;
+    }
+    if (e.ex.indexOf(date) >= 0) return false;
+    var r = rr(e.rrule), iv = +(r.INTERVAL || 1);
+    if (r.UNTIL && date > icsDate(r.UNTIL, {}).v.slice(0, 10)) return false;
+    var hit;
+    var days = Math.round((fi(date) - fi(base)) / 864e5);
+    if (r.FREQ === "DAILY") hit = days % iv === 0;
+    else if (r.FREQ === "WEEKLY") {
+      var by = r.BYDAY ? r.BYDAY.split(",").map(function (x) { return BYD[x.slice(-2)]; }) : [Ue(base)];
+      var wk = Math.round((fi(ye(date, -Ue(date))) - fi(ye(base, -Ue(base)))) / (7 * 864e5));
+      hit = by.indexOf(Ue(date)) >= 0 && wk % iv === 0;
+    } else if (r.FREQ === "MONTHLY") {
+      var mo = (fi(date).getUTCFullYear() - fi(base).getUTCFullYear()) * 12 + fi(date).getUTCMonth() - fi(base).getUTCMonth();
+      hit = !r.BYDAY && fi(date).getUTCDate() === fi(base).getUTCDate() && mo % iv === 0;
+    } else if (r.FREQ === "YEARLY") hit = date.slice(5) === base.slice(5);
+    else hit = false;
+    if (hit && r.COUNT) {
+      var n = 0;
+      for (var d = base; d <= date; d = ye(d, 1)) if (d === date || occursOnNoCount(e, r, d)) n++;
+      hit = n <= +r.COUNT;
+    }
+    return hit;
+  }
+  function occursOnNoCount(e, r, d) { var c = Object.assign({}, e, { rrule: e.rrule.replace(/;?COUNT=\d+/i, "") }); return occursOn(c, d); }
+  function icsData() { return store.get("ics", null); }
+  function icsEventsFor(dates) {
+    var data = icsData(); if (!data) return [];
+    var out = [];
+    dates.forEach(function (date) {
+      data.events.forEach(function (e) { if (occursOn(e, date)) out.push({ date: date, time: e.allDay ? "" : e.start.slice(11, 16), allDay: e.allDay, title: e.title, room: e.room, src: "file" }); });
+    });
+    return out;
+  }
+  function calEventsFor(dates) {
+    var out = gcalLive() ? gcal.events.filter(function (e) { return !e.mine && dates.indexOf(e.date) >= 0; }) : [];
+    return out.concat(icsEventsFor(dates));
+  }
+  function hasCal() { return gcalLive() || !!icsData(); }
+  function importFiles(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    if (files.some(function (f) { return /\.zip$/i.test(f.name); })) { showToast("Unzip the download first, then choose the .ics files inside"); return; }
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name, events: parseICS(t) }; }); })).then(function (res) {
+      var events = [].concat.apply([], res.map(function (r) { return r.events; }));
+      if (!events.length) { showToast("No upcoming events found in " + (files.length === 1 ? "that file" : "those files")); return; }
+      store.set("ics", { files: res.map(function (r) { return r.name; }), at: TODAY, events: events });
+      render();
+      showToast("Imported " + events.length + " event" + (events.length === 1 ? "" : "s") + " from " + res.map(function (r) { return r.name; }).join(", "));
+    }, function () { showToast("Could not read that file"); });
+  }
+  function icsBar() {
+    var data = icsData();
+    var pick = '<label class="btn filebtn">' + (data ? "Replace file" : "Choose .ics file") + '<input type="file" accept=".ics,text/calendar" multiple data-ics></label>';
+    if (data) {
+      var n = icsEventsFor(nextWeekdays(5)).length;
+      return '<div class="gbar on imp" data-drop><span class="gdot"></span><span><b>Your timetable</b> · ' + esc(data.files.join(", ")) + " · " + n + " event" + (n === 1 ? "" : "s") + " in the next five working days · imported " + esc(on(data.at)) + ". It won't update by itself: import again when your calendar changes.</span>" + pick + '<button type="button" class="btn link sm" data-ics-off>Remove</button></div>';
+    }
+    return '<div class="gbar imp" data-drop><span class="gcal-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span><span><b>Bring in your timetable.</b> Export your Google Calendar as a file and drop it here, or choose it. It stays in this browser.' +
+      '<details class="howto"><summary>How to export from Google Calendar</summary><ol><li>On a computer, open Google Calendar (the phone app can\'t export).</li><li>Click the gear at the top right, then Settings.</li><li>On the left, click Import &amp; export, then Export. A .zip downloads.</li><li>Unzip it and choose the .ics file for the calendar with your classes.</li></ol></details></span>' + pick + "</div>";
+  }
+
   /* ---------- visual primitives ---------- */
   var ICON = {
     sheet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-3 8 3-8 3z M4 7v3l8 3 8-3V7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
@@ -910,8 +1033,14 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var done = c.done;
     var head = days.map(function (d) {
       var cl = (d === TODAY ? " today" : "") + (d === b.deadline ? " dl" : "") + (Ue(d) === 0 ? " wk" : "") + (d < TODAY ? " past" : "");
-      return '<th scope="col" class="d' + cl + '" data-date="' + d + '"><span>' + "MTWTF"[Ue(d)] + "</span><b>" + fi(d).getUTCDate() + "</b>" + ((fi(d).getUTCDate() <= 7 && Ue(d) === 0) || d === days[0] ? "<small>" + hP[fi(d).getUTCMonth()] + "</small>" : "") + "</th>";
+      return '<th scope="col" class="d' + cl + '" data-date="' + d + '"><span>' + "MTWTF"[Ue(d)] + "</span><b>" + fi(d).getUTCDate() + "</b></th>";
     }).join("");
+    var monthRow = "", mrun = null;
+    days.forEach(function (d, i) {
+      var mo = d.slice(0, 7);
+      if (mrun && mrun.mo === mo) mrun.n++; else { if (mrun) monthRow += '<th scope="colgroup" colspan="' + mrun.n + '" class="mo">' + (mrun.n < 3 ? hP[+mrun.mo.slice(5) - 1] : MONTHS[+mrun.mo.slice(5) - 1]) + "</th>"; mrun = { mo: mo, n: 1 }; }
+      if (i === days.length - 1) monthRow += '<th scope="colgroup" colspan="' + mrun.n + '" class="mo">' + (mrun.n < 3 ? hP[+mrun.mo.slice(5) - 1] : MONTHS[+mrun.mo.slice(5) - 1]) + "</th>";
+    });
     var stageCells = "", run = null;
     days.forEach(function (d, i) {
       var s = stageOf(ms, d);
@@ -936,7 +1065,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
       return '<tr><th scope="row"><a href="#workshops-' + row.rr.id + '"><span class="gi">' + ICON[groupOf(row.rr.id)] + "</span>" + esc(_P[row.rr.id] || row.res.name) + "</a></th>" + cells + "</tr>";
     }).join("");
     var legend = '<div class="legend tl-key" aria-hidden="true"><span class="kh">Each day: morning on top, afternoon below</span><span><i class="h c-open"></i>Open: drop-in or booked</span><span><i class="h c-limited"></i>Restricted or drop-off only</span><span><i class="h c-closed"></i>Closed or maintenance</span><span><i class="h c-unpublished"></i>Hours not published by RCA</span><span class="sep"></span><span><b class="kd">●</b>Induction or first visit</span><span><b class="kd">▲</b>Book</span><span><b class="kd">◆</b>Use or hand in</span><span><b class="kd">?</b>Ask a technician</span><span><b class="kd crit"> </b>No spare days</span><span><b class="kd late"> </b>Overdue</span><span class="lg-today">Today</span><span class="lg-dl">Deadline</span></div>';
-    var desk = '<div class="tl-wrap desk" tabindex="0" role="region" aria-label="Project timeline, one column per working day"><table class="tl" style="width:max(100%,' + (148 + days.length * 30) + 'px)"><caption class="sr">Stages, then each workshop. Each day shows morning over afternoon opening. Buttons open step details.</caption><thead><tr><th scope="col" class="corner"><span class="sr">Row</span></th>' + head + '</tr></thead><tbody><tr class="stages-row"><th scope="row">Stages' + (!opts.compact && b.msOv && Object.keys(b.msOv).length ? ' <button type="button" class="btn link sm" data-msreset>Reset</button>' : "") + "</th>" + stageCells + "</tr>" + rows + "</tbody></table></div>";
+    var desk = '<div class="tl-wrap desk" tabindex="0" role="region" aria-label="Project timeline, one column per working day"><table class="tl" style="width:max(100%,' + (148 + days.length * 30) + 'px)"><caption class="sr">Stages, then each workshop. Each day shows morning over afternoon opening. Buttons open step details.</caption><thead><tr class="mrow"><th class="corner" aria-hidden="true"></th>' + monthRow + '</tr><tr><th scope="col" class="corner"><span class="sr">Row</span></th>' + head + '</tr></thead><tbody><tr class="stages-row"><th scope="row">Stages' + (!opts.compact && b.msOv && Object.keys(b.msOv).length ? ' <button type="button" class="btn link sm" data-msreset>Reset</button>' : "") + "</th>" + stageCells + "</tr>" + rows + "</tbody></table></div>";
     return desk + tlMobile(b, c, days, opts) + (c.plan.resources.length ? legend : "") + (opts.compact ? "" : '<p class="muted sm fl">' + fresh(fh, "Opening hours from RCA timetables, checked") + "</p>");
   }
   /* phones: same data, read top to bottom, one row per day */
@@ -960,9 +1089,9 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
   }
 
   function nextClass() {
-    if (gcalLive()) {
+    if (hasCal()) {
       var now = new Date(), nowT = pad(now.getHours()) + ":" + pad(now.getMinutes());
-      var ev = gcal.events.filter(function (e) { return !e.allDay && !e.mine && (e.date > TODAY || (e.date === TODAY && e.time >= nowT)); })[0];
+      var ev = calEventsFor(nextWeekdays(5)).filter(function (e) { return !e.allDay && (e.date > TODAY || (e.date === TODAY && e.time >= nowT)); }).sort(function (a, z) { return (a.date + a.time) < (z.date + z.time) ? -1 : 1; })[0];
       if (ev) return { date: ev.date, time: ev.time, title: ev.title, room: ev.room || "No location in your calendar", cal: true };
     }
     var list = classes();
@@ -1160,7 +1289,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var v = c.verdict, nx = c.next;
     var tiles = [];
     var cls = nextClass();
-    if (cls) tiles.push('<a class="tile" href="#timeline-week"><span class="tk">Next class</span><b>' + esc(ue(cls.date)) + " · " + esc(cls.time) + "</b><span>" + esc(cls.title) + '</span><span class="muted sm">' + esc(cls.room.split(",")[0]) + "</span>" + (cls.example ? PH : cls.cal ? '<span class="tag">Google Calendar</span>' : "") + "</a>");
+    if (cls) tiles.push('<a class="tile" href="#timeline-week"><span class="tk">Next class</span><b>' + esc(ue(cls.date)) + " · " + esc(cls.time) + "</b><span>" + esc(cls.title) + '</span><span class="muted sm">' + esc(cls.room.split(",")[0]) + "</span>" + (cls.example ? PH : cls.cal ? '<span class="tag">Your calendar</span>' : "") + "</a>");
     var firstRes = c.plan.resources.filter(function (x) { return x.id !== "bench"; })[0];
     if (firstRes) { var res = Te(firstRes.id); tiles.push('<a class="tile" href="#workshops-' + res.id + '"><span class="tk">' + ICON[groupOf(res.id)] + esc(res.name) + "</span>" + miniGrid(res, b.campus) + opBadge(res) + "</a>"); }
     if (c.traps.length) tiles.push('<a class="tile warn" href="#timeline"><span class="tk">Watch out</span><b>' + esc(c.traps[0].text) + "</b>" + (c.traps.length > 1 ? '<span class="muted sm">+' + (c.traps.length - 1) + " more</span>" : "") + "</a>");
@@ -1216,10 +1345,10 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
   function topOf(t) { var p = String(t).split(":"); return Math.max(0, ((+p[0] + (+p[1] || 0) / 60) - H0) * PX); }
   function weekBody(b, c) {
     var list = classes().map(function (x, j) { var o = Object.assign({}, x); o._i = j; return o; });
-    if (gcalLive()) list = list.filter(function (x) { return !x.example; });
-    var anyExample = list.some(function (x) { return x.example; });
-    var calEv = gcalLive() ? gcal.events.filter(function (e) { return !e.mine; }) : [];
     var week = nextWeekdays(5);
+    if (hasCal()) list = list.filter(function (x) { return !x.example; });
+    var anyExample = list.some(function (x) { return x.example; });
+    var calEv = calEventsFor(week);
     var todos = c.plan.todos.filter(function (t) { return t.due >= TODAY && t.due <= week[4] && c.done.indexOf(t.id) < 0; });
     var opts = optionalFor(b);
     function itemsFor(date) {
@@ -1246,8 +1375,8 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
         td.map(function (t) { return '<div class="ag step">' + mkBtn(t, false) + "<span>" + esc(t.text) + "</span></div>"; }).join("") +
         items.map(function (x) { return '<div class="ag ' + x.kind + '"><span class="time">' + esc(x.allDay ? "All day" : x.t) + "</span><span><b>" + esc(x.title) + "</b>" + (x.example ? PH : "") + (x.sub ? '<br><span class="muted sm">' + esc(x.sub) + "</span>" : "") + (x.how ? "<details><summary>Route</summary><p>" + esc(x.how) + "</p></details>" : "") + "</span></div>"; }).join("") + "</li>";
     }).join("") + "</ol>";
-    return gcalBar() +
-      '<p class="legend" aria-hidden="true"><span><i class="sw ev-s"></i>Class</span><span><i class="sw opt-s"></i>Optional, fits your plan</span><span><b>◆</b>Plan step due</span>' + (calEv.length ? '<span><i class="sw cal-s"></i>Google Calendar</span>' : "") + (anyExample ? "<span>" + PH + " example classes</span>" : "") + "</p>" +
+    return icsBar() + (window.claude && gcal.state !== "unavailable" ? gcalBar() : "") +
+      '<p class="legend" aria-hidden="true"><span><i class="sw ev-s"></i>Class</span><span><i class="sw opt-s"></i>Optional, fits your plan</span><span><b>◆</b>Plan step due</span>' + (calEv.length ? '<span><i class="sw cal-s"></i>Your calendar</span>' : "") + (anyExample ? "<span>" + PH + " example classes</span>" : "") + "</p>" +
       '<div class="week-grid desk"><div class="hours" aria-hidden="true">' + hours + '</div><div class="wcols" role="list">' + cols + "</div></div>" + agenda +
       '<details class="add"><summary class="btn">Add a class</summary><form id="addcls"><div class="addgrid"><label class="k" for="cd">Day<select id="cd" name="day">' + DAYS.map(function (d, i) { return '<option value="' + i + '">' + d + "</option>"; }).join("") + '</select></label><label class="k" for="ct">Time<select id="ct" name="time">' + (function () { var o = ""; for (var m = 8 * 60; m <= 20 * 60; m += 15) { var v = pad(Math.floor(m / 60)) + ":" + pad(m % 60); o += '<option' + (v === "10:00" ? " selected" : "") + ">" + v + "</option>"; } return o; })() + '</select></label><label class="k" for="cn">Class<input id="cn" name="title" required placeholder="Studio tutorial"></label><label class="k" for="cr">Room<input id="cr" name="room" required placeholder="Battersea, Studio Building, 2nd floor"></label></div><label class="k" for="ch">Route (optional)</label><textarea id="ch" name="how" rows="2"></textarea><div class="row"><button class="btn primary" type="submit">Add</button></div></form></details>';
   }
@@ -1331,7 +1460,7 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
       '<div class="fm-arrow"><span>loaded once</span></div>' +
       '<div class="fm-col"><div class="fm box you"><b>Your browser</b><span>Project, dates, ticks</span><span>Your classes</span><span>Ask questions, searched here</span></div></div>' +
       '<div class="fm-arrow two"><span>if you connect:<br>read 5 days,<br>add on click</span></div>' +
-      '<div class="fm-col"><div class="fm box dash"><b>Your Google Calendar</b><span>Through your own claude.ai connector</span><span>Disconnect any time</span></div></div>' +
+      '<div class="fm-col"><div class="fm box dash"><b>Your calendar</b><span>A .ics file you import, kept in this browser</span><span>Or, in Claude, your own Google Calendar connector</span></div></div>' +
       '</div><ul class="fm-no" aria-label="Never used">' +
       ["Your Moodle login", "Logged-in crawling", "Forums, grades, classmates", "An AcrossRCA server", "An AI service"].map(function (x) { return '<li><span class="x" aria-hidden="true">×</span>' + esc(x) + "</li>"; }).join("") + "</ul>" +
       '<p class="muted sm">Student project, not an RCA service. Bookings and inductions stay in Moodle.</p>' +
@@ -1417,6 +1546,14 @@ Student: """${e.slice(0,500)}"""`;function lk(e,t){const n=e||{},r=Yn.map(s=>s.i
     var ga = main.querySelector("[data-gadd]"); if (ga) ga.addEventListener("click", function () { gAdd.confirm = true; gAdd.msg = ""; render(); var y = main.querySelector("[data-gadd-yes]"); if (y) y.focus(); });
     var gy = main.querySelector("[data-gadd-yes]"); if (gy) gy.addEventListener("click", function () { gcalAddSteps(b); });
     var gn2 = main.querySelector("[data-gadd-no]"); if (gn2) gn2.addEventListener("click", function () { gAdd.confirm = false; render(); });
+    main.querySelectorAll("[data-ics]").forEach(function (inp) { inp.addEventListener("change", function () { importFiles(inp.files); }); });
+    var icsOff = main.querySelector("[data-ics-off]");
+    if (icsOff) icsOff.addEventListener("click", function () { var before = icsData(); store.set("ics", null); render(); showToast("Removed your imported timetable", function () { store.set("ics", before); render(); }); });
+    main.querySelectorAll("[data-drop]").forEach(function (z) {
+      z.addEventListener("dragover", function (e) { e.preventDefault(); z.classList.add("over"); });
+      z.addEventListener("dragleave", function () { z.classList.remove("over"); });
+      z.addEventListener("drop", function (e) { e.preventDefault(); z.classList.remove("over"); importFiles(e.dataTransfer.files); });
+    });
     var wipe = main.querySelector("[data-wipe]");
     if (wipe) wipe.addEventListener("click", function () { store.clear(); mem = {}; if (gcal.unsub) gcal.unsub(); gcal.unsub = null; gcal.want = false; gcal.state = "off"; gcal.events = []; live.textContent = "Deleted."; location.hash = "#start"; render(); });
   }
